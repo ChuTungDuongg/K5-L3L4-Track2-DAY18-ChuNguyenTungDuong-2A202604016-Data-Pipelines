@@ -1,6 +1,6 @@
-"""LAB 18 Starter Template — Day 18: Data Pipelines (LogiX-VN Zero-Key Edition).
+"""LAB 18 — Day 18: Data Pipelines (LogiX-VN Zero-Key Edition).
 
-Complete the 7 numbered TODO functions across the 5 Core Milestones:
+Seven functions implement the five Core Milestones:
 - Milestone 1 (Core): run_delete_visibility_drill
 - Milestone 2 (Core): write_order_and_outbox_atomic, route_outbox_event
 - Milestone 3 (Core — Primary Grading Proof): consume_batch_with_sink, run_crash_and_replay_proof
@@ -371,38 +371,57 @@ def check_schema_evolution_backward(
 
 
 def main() -> None:
-    """Smoke runner so the starter executes cleanly out of the box (Gate G7)."""
-    print("=== LAB 18 Smoke Run (Starter Template) ===")
+    """Run every milestone and print measured evidence, including all four M3 controls."""
+    print("=== LAB 18 Smoke Run ===")
     m1 = run_delete_visibility_drill()
-    print(f"[M1 Delete Visibility]  batch_saw_delete={m1['batch_saw_delete']} | tombstones={len(m1['tombstone_events'])}")
+    print("[M1 Delete Visibility]")
+    print(json.dumps(m1, ensure_ascii=False, indent=2))
 
     db = SourceDatabase()
-    m2_ok = write_order_and_outbox_atomic(
-        db,
-        {"shipment_id": "LX-SMOKE-1", "depot_id": "HN-CG", "cod_amount_vnd": 100000, "status": "CREATED"},
-        event_id="evt-smoke-1",
-    )
-    print(f"[M2 Outbox Atomic]      committed={m2_ok}")
+    failed_db = SourceDatabase()
+    try:
+        order = {
+            "shipment_id": "LX-SMOKE-1", "depot_id": "HN-CG",
+            "cod_amount_vnd": 100000, "status": "CREATED", "updated_at_ms": 1764665100000,
+        }
+        committed = write_order_and_outbox_atomic(db, order, event_id="evt-smoke-1")
+        message = route_outbox_event(LocalKafkaBroker(), db.get_all_outbox_events()[0])
+        failure_raised = False
+        try:
+            write_order_and_outbox_atomic(failed_db, order, "evt-smoke-fail", fail_after_order=True)
+        except RuntimeError:
+            failure_raised = True
+        print("[M2 Outbox Atomic and Routing]")
+        print(json.dumps({
+            "committed": committed,
+            "orders_after_commit": len(db.get_all_orders()),
+            "outbox_after_commit": len(db.get_all_outbox_events()),
+            "failure_raised": failure_raised,
+            "orders_after_rollback": len(failed_db.get_all_orders()),
+            "outbox_after_rollback": len(failed_db.get_all_outbox_events()),
+            "routed_message": vars(message),
+        }, ensure_ascii=False, indent=2))
+    finally:
+        db.conn.close()
+        failed_db.conn.close()
 
     m3 = run_crash_and_replay_proof()
-    print(
-        f"[M3 Crash & Replay]     merge_matches_golden={m3['merge_matches_golden']} "
-        f"| append_corrupted={m3['append_corrupted']}"
-    )
+    print("[M3 Crash and Replay: Four Controls]")
+    print(json.dumps(m3, ensure_ascii=False, indent=2))
 
     m4 = run_slot_hygiene_drill()
-    print(
-        f"[M4 Slot Hygiene]       alert_triggered={m4['alert_triggered']} "
-        f"| lag_after_hb={m4['lag_after_heartbeat_bytes']}"
-    )
+    print("[M4 Slot Hygiene]")
+    print(json.dumps(m4, ensure_ascii=False, indent=2))
 
     schema_file = RAW_DATA_DIR / "schema_versions.json"
-    if schema_file.exists():
-        schemas = json.loads(schema_file.read_text(encoding="utf-8"))
-        reg = LocalSchemaRegistry(compatibility="BACKWARD")
-        r1 = check_schema_evolution_backward(reg, schemas["subject"], schemas["v1_baseline"])
-        print(f"[M5 Schema BACKWARD]    v1_compatible={r1['compatible']}")
-    print("Starter template ran cleanly without crashing. Now complete TODO 1-7!")
+    schemas = json.loads(schema_file.read_text(encoding="utf-8"))
+    reg = LocalSchemaRegistry(compatibility="BACKWARD")
+    print("[M5 Schema BACKWARD]")
+    for name in ("v1_baseline", "v2_additive_with_default", "v3_breaking_required_no_default", "v4_breaking_type_change"):
+        result = check_schema_evolution_backward(reg, schemas["subject"], schemas[name])
+        print(json.dumps({"candidate": name, **result}, ensure_ascii=False))
+    print(f"Accepted registry versions: {len(reg.get_all_versions(schemas['subject']))}")
+    print("=== End LAB 18 Smoke Run ===")
 
 
 if __name__ == "__main__":
