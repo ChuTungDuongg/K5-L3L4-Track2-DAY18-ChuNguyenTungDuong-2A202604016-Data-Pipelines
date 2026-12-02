@@ -327,7 +327,7 @@ def check_schema_evolution_backward(
     subject: str,
     candidate_schema: Dict[str, Any],
 ) -> Dict[str, Any]:
-    """TODO 7: Validate `candidate_schema` against the latest registered schema under BACKWARD compatibility.
+    """Validate `candidate_schema` against the latest registered schema under BACKWARD compatibility.
 
     BACKWARD rules (new consumer reading old producer data):
         - If no previous schema exists for `subject`: compatible=True, register and return.
@@ -342,13 +342,31 @@ def check_schema_evolution_backward(
         - breaking_fields: List[str]
         - reasons: List[str]
     """
-    # TODO 7: Implement BACKWARD compatibility check.
-    _ = (registry, subject, candidate_schema)
+    previous = registry.get_latest_schema(subject)
+    breaking_fields: List[str] = []
+    reasons: List[str] = []
+    if previous is not None:
+        previous_fields = {field["name"]: field for field in previous["fields"]}
+        for field in candidate_schema["fields"]:
+            name = field["name"]
+            if name not in previous_fields:
+                # Presence of the default key matters: None, zero and False are valid defaults.
+                if field.get("required", False) and "default" not in field:
+                    breaking_fields.append(name)
+                    reasons.append(f"New required field '{name}' has no default for old records")
+            elif field.get("type") != previous_fields[name].get("type"):
+                breaking_fields.append(name)
+                reasons.append(
+                    f"Field '{name}' changes type from {previous_fields[name].get('type')!r} "
+                    f"to {field.get('type')!r}"
+                )
+
+    compatible = not breaking_fields
     return {
-        "compatible": False,
-        "registered_version": None,
-        "breaking_fields": [],
-        "reasons": ["Not implemented yet"],
+        "compatible": compatible,
+        "registered_version": registry.register_raw(subject, candidate_schema) if compatible else None,
+        "breaking_fields": breaking_fields,
+        "reasons": reasons,
     }
 
 
