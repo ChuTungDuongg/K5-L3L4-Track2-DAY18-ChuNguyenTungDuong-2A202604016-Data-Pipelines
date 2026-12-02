@@ -1,0 +1,58 @@
+FFFFFFFFFF                                                               [100%]
+================================== FAILURES ===================================
+___________ test_m1_batch_misses_hard_delete_and_intermediate_state ___________
+lab\tests\autograder\test_lab.py:11: in test_m1_batch_misses_hard_delete_and_intermediate_state
+    assert res["batch_saw_delete"] is False
+E   assert True is False
+_________ test_m1_cdc_captures_delete_tombstone_and_intermediate_hops _________
+lab\tests\autograder\test_lab.py:17: in test_m1_cdc_captures_delete_tombstone_and_intermediate_hops
+    assert len(res["cdc_delete_events"]) == 1
+E   assert 0 == 1
+E    +  where 0 = len([])
+_______________ test_m2_outbox_atomic_commit_writes_both_tables _______________
+lab\tests\autograder\test_lab.py:37: in test_m2_outbox_atomic_commit_writes_both_tables
+    assert committed is True
+E   assert False is True
+_______ test_m2_outbox_rolls_back_both_on_failure_preventing_dual_write _______
+lab\tests\autograder\test_lab.py:51: in test_m2_outbox_rolls_back_both_on_failure_preventing_dual_write
+    with pytest.raises(RuntimeError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE <class 'RuntimeError'>
+______ test_m2_outbox_router_keys_by_aggregateid_for_partition_ordering _______
+lab\tests\autograder\test_lab.py:74: in test_m2_outbox_router_keys_by_aggregateid_for_partition_ordering
+    assert all(m.topic == "logix.outbox.event.Shipment" for m in msgs)
+E   assert False
+E    +  where False = all(<generator object test_m2_outbox_router_keys_by_aggregateid_for_partition_ordering.<locals>.<genexpr> at 0x000002B2DE5FA5A0>)
+_________ test_m3_crash_and_replay_merge_sink_matches_golden_checksum _________
+lab\tests\autograder\test_lab.py:81: in test_m3_crash_and_replay_merge_sink_matches_golden_checksum
+    assert res["golden_count"] == 5  # 6 created minus 1 hard-deleted (LX-2003)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   assert 0 == 5
+___________ test_m3_crash_and_replay_detects_append_sink_corruption ___________
+lab\tests\autograder\test_lab.py:90: in test_m3_crash_and_replay_detects_append_sink_corruption
+    assert res["append_corrupted"] is True
+E   assert False is True
+___________ test_m4_slot_hygiene_alerts_on_wal_growth_and_recovers ____________
+lab\tests\autograder\test_lab.py:97: in test_m4_slot_hygiene_alerts_on_wal_growth_and_recovers
+    assert res["lag_while_paused_bytes"] > 32768
+E   assert 0 > 32768
+________ test_m5_schema_backward_accepts_additive_column_with_default _________
+lab\tests\autograder\test_lab.py:107: in test_m5_schema_backward_accepts_additive_column_with_default
+    assert r1["compatible"] is True
+E   assert False is True
+_ test_m5_schema_backward_rejects_required_column_without_default_and_type_change _
+lab\tests\autograder\test_lab.py:130: in test_m5_schema_backward_rejects_required_column_without_default_and_type_change
+    assert "customs_clearance_code" in r3["breaking_fields"]
+E   AssertionError: assert 'customs_clearance_code' in []
+=========================== short test summary info ===========================
+FAILED lab/tests/autograder/test_lab.py::test_m1_batch_misses_hard_delete_and_intermediate_state
+FAILED lab/tests/autograder/test_lab.py::test_m1_cdc_captures_delete_tombstone_and_intermediate_hops
+FAILED lab/tests/autograder/test_lab.py::test_m2_outbox_atomic_commit_writes_both_tables
+FAILED lab/tests/autograder/test_lab.py::test_m2_outbox_rolls_back_both_on_failure_preventing_dual_write
+FAILED lab/tests/autograder/test_lab.py::test_m2_outbox_router_keys_by_aggregateid_for_partition_ordering
+FAILED lab/tests/autograder/test_lab.py::test_m3_crash_and_replay_merge_sink_matches_golden_checksum
+FAILED lab/tests/autograder/test_lab.py::test_m3_crash_and_replay_detects_append_sink_corruption
+FAILED lab/tests/autograder/test_lab.py::test_m4_slot_hygiene_alerts_on_wal_growth_and_recovers
+FAILED lab/tests/autograder/test_lab.py::test_m5_schema_backward_accepts_additive_column_with_default
+FAILED lab/tests/autograder/test_lab.py::test_m5_schema_backward_rejects_required_column_without_default_and_type_change
+10 failed in 0.15s
