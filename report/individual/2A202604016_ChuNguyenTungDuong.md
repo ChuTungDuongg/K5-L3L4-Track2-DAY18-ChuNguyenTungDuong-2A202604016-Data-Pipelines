@@ -10,7 +10,7 @@
 | Tên bài | Data Pipelines: CDC, Outbox và Crash/Replay |
 | Ngày thực hành | 02/12/2026 |
 | Repo bài nộp | [K5-L3L4-Track2-DAY18-ChuNguyenTungDuong-2A202604016-Data-Pipelines](https://github.com/ChuTungDuongg/K5-L3L4-Track2-DAY18-ChuNguyenTungDuong-2A202604016-Data-Pipelines) |
-| Commit được nộp | [lab18-submission](https://github.com/ChuTungDuongg/K5-L3L4-Track2-DAY18-ChuNguyenTungDuong-2A202604016-Data-Pipelines/commit/lab18-submission), tag cố định của commit nộp chính trên nhánh main |
+| Commit được nộp | [lab18-submission-reviewed](https://github.com/ChuTungDuongg/K5-L3L4-Track2-DAY18-ChuNguyenTungDuong-2A202604016-Data-Pipelines/commit/lab18-submission-reviewed), tag của bản nộp đã rà soát trên nhánh main |
 | Mốc mã nguồn và bằng chứng trước khi hoàn thiện báo cáo | [d39484a2816c9dfcb7d67c071725a90d35eff330](https://github.com/ChuTungDuongg/K5-L3L4-Track2-DAY18-ChuNguyenTungDuong-2A202604016-Data-Pipelines/commit/d39484a2816c9dfcb7d67c071725a90d35eff330) |
 
 Môi trường thực tế dùng Python 3.13.9, bản đóng gói của Anaconda, trên Windows 11 build 26100. Thư viện SQLite đi kèm có phiên bản 3.51.0 và pytest có phiên bản 8.4.2. Thông tin đầy đủ nằm trong [environment.json](../../lab/results/environment.json).
@@ -39,6 +39,8 @@ Engine dùng SQLite cùng các lớp Python để mô phỏng WAL, replication s
 | Toàn bộ test được cấp | 33 passed | [pytest-all.txt](../../lab/results/pytest-all.txt) |
 | Kiểm tra hành vi bổ sung | 10/10 passed | [extra-validation.txt](../../lab/results/extra-validation.txt), chạy bằng [verify_additional.py](../../lab/results/verify_additional.py) |
 | Smoke M1 đến M5 | Chạy đến cuối, có số liệu cho từng milestone | [smoke.txt](../../lab/results/smoke.txt) |
+
+Lượt rà soát cuối tiếp tục đạt 33 test trong [pytest-final-review.txt](../../lab/results/pytest-final-review.txt), 17/17 file khóa trong [frozen-final-review.txt](../../lab/results/frozen-final-review.txt) và 10 kiểm tra bổ sung trong [extra-final-review.txt](../../lab/results/extra-final-review.txt). Lệnh chạy toàn bộ test vẫn dùng `lab/tools/test_lab.py -q`, với `--basetemp` trỏ đến `C:\Users\Admin\Documents\Codex\2026-12-02\clo\work\pytest-final-review-20261202-v2`.
 
 Các lệnh kiểm tra core và thu thập kết quả có thể chạy lại từ root như sau:
 
@@ -169,11 +171,9 @@ Mức 100/100 là tự đối chiếu các tiêu chí kỹ thuật và còn ph�
 
 Phần chưa được kiểm chứng gồm vận hành cụm dịch vụ thật, khôi phục sau khi tiến trình dừng hoàn toàn và quy tắc tương thích schema ngoài tập giản lược của đề. Stretch chỉ có đối chiếu cấu hình và không được tính thêm điểm.
 
-Đây là bài làm cá nhân của Chu Nguyễn Tùng Dương, có sử dụng AI hỗ trợ trực tiếp. Codex đã đọc đề, viết và chỉnh sửa bảy hàm trong `template.py`, bổ sung phần in bằng chứng smoke, chạy các lệnh kiểm tra và soạn báo cáo dựa trên output thực tế. Công cụ cũng tạo script kiểm tra bổ sung trong `lab/results`. Skill `humanizer-viet-academic` được dùng để rà cách diễn đạt tiếng Việt, giữ nguyên số liệu và nguồn dẫn.
+Đây là bài làm cá nhân của Chu Nguyễn Tùng Dương, có sử dụng AI hỗ trợ. Phần tham gia của học viên gồm xác định yêu cầu bài nộp, quyết định phạm vi hỗ trợ và yêu cầu rà soát sản phẩm theo đề, template và rubric.
 
-Trong trao đổi thực hiện bài, học viên xác nhận giảng viên cho phép dùng AI hỗ trợ đầy đủ cả mã nguồn và báo cáo khi công khai phạm vi sử dụng. Các log lưu output của những lệnh thực thi qua Codex, với cả lượt thất bại ban đầu và lượt kiểm tra đạt được giữ để đối chiếu.
-
-Quy trình kiểm chứng gồm đối chiếu contract hàm với code, chạy test được cấp, chạy kiểm tra bổ sung và so sánh số liệu smoke với từng tiêu chí. Các lệnh cùng đường dẫn bằng chứng ở mục 3 cho phép tái lập kết quả trên môi trường tương ứng.
+OpenAI Codex hỗ trợ trực tiếp triển khai và chỉnh sửa bảy hàm trong `template.py`, tạo script kiểm tra bổ sung, thực thi các lệnh kiểm tra và soạn thảo, biên tập báo cáo từ kết quả thực tế. Skill `humanizer-viet-academic` hỗ trợ rà cách diễn đạt tiếng Việt. Việc kiểm chứng bằng công cụ gồm đối chiếu contract hàm, chạy test và so sánh số dòng, tổng COD, SHA-256 với các lượt đối chứng, còn các log lưu output thực thi để tái lập theo mục 3. Phạm vi AI hỗ trợ mã nguồn và báo cáo được công khai theo xác nhận của học viên rằng giảng viên đã cho phép.
 
 ## 7. Tài liệu tham khảo
 
